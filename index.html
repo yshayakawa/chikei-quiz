@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>地形当てクイズ</title>
+<meta name="claude:search" content="スマホで遊ぶ地形の写真クイズの試作版（日本語・英語）。写真を見て地形の名前を選ぶ問題と、名前に合う写真を選ぶ問題があり、答えると解説と撮影情報が出る。火山、斜面、河川、海岸、カルスト、氷河などの地形をあつかう。地形学連合サイト風の緑の画面。Bilingual landform photo quiz, geomorphology quiz, Japan.">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Noto+Serif+JP:wght@700&display=swap">
+<style>
+:root{color-scheme:light dark;--g:#2f5233;--bg:light-dark(#fff,#141a14);--ink:light-dark(#1f2a20,#eaf0e6);--soft:light-dark(#eef3ea,#212c22);--line:light-dark(#d5dfcc,#43543f);--mute:light-dark(#5a6658,#b3c0ae);--head:light-dark(#2f5233,#bcd6b4);--hover:light-dark(#e1ebdb,#2c3a2c);--foc:light-dark(#8a6d3b,#e2c58c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "BIZ UDPGothic","Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip}
+main{max-width:720px;margin:auto;padding-bottom:40px}
+h1,h2,h3,p{margin:0}
+h1{font:700 clamp(30px,9.4vw,46px)/1.25 "Noto Serif JP","Hiragino Mincho ProN",serif;letter-spacing:.06em;text-align:center}
+.en h1{letter-spacing:.01em}
+.title{display:flex;align-items:center;gap:14px}.title::before,.title::after{content:"";flex:1 1 14px;height:1px;background:#d5dfcc}
+h2{font-size:22px;line-height:1.4;color:var(--head)}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--foc);outline-offset:2px}
+img{display:block;width:100%}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 20px}
+.top>span{font:700 15px/1.4 "Noto Serif JP","Hiragino Mincho ProN",serif;color:var(--head)}
+.lang{display:flex;flex:none;border:1px solid var(--head);border-radius:999px;overflow:hidden}
+.lang button{border:0;background:none;color:var(--head);min-height:44px;padding:0 14px;font-size:14px;font-weight:700}
+.lang button[aria-pressed=true]{background:var(--g);color:#fff}
+.lang button:focus-visible{outline-offset:-4px}
+.hero{display:grid;grid-template-columns:repeat(3,1fr);height:38vh;min-height:230px}.hero img{height:100%;object-fit:cover}
+.cover{background:var(--g);color:#fff;padding:28px 20px 30px;display:grid;gap:18px}
+.pad{padding:20px;display:grid;gap:14px}
+.go,.opt{min-height:56px;border:1px solid var(--line);border-radius:10px;background:var(--soft);padding:10px 16px;text-align:left;font-weight:700;width:100%}
+.go{display:flex;justify-content:space-between;align-items:center;gap:12px}.go small{font-weight:400;font-size:14px}
+.go:not(.main)::after{content:"›";color:var(--head);font-size:24px;line-height:1}
+.go.main{background:var(--g);color:#fff;border-color:var(--g);border-radius:999px;padding:10px 26px}
+.cover .go.main{background:#fff;color:#2f5233;border-color:#fff}
+@media(hover:hover){.go:not(.main):hover,.opt:not(:disabled):hover{background:var(--hover)}.cover .go.main:hover{background:#d5dfcc}}
+.fine{font-size:14px;color:var(--mute)}.cover .fine{color:#e1ebdb}
+.bar{display:flex;align-items:center;gap:12px;padding:4px 20px;background:var(--g);color:#fff}
+.bar button{background:none;border:0;min-height:44px;padding:0 4px;text-decoration:underline}
+.dots{display:flex;gap:4px;flex:1}.dots i{flex:1;height:8px;border-radius:4px;background:#ffffff40}.dots i.on{background:#a9c3a0}.dots i.now{background:#fff}
+.shot{background:#1b241c}.shot img{max-height:58vh;object-fit:contain}
+.opts{display:grid;gap:10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pic{padding:0;display:flex;flex-direction:column;justify-content:flex-start;border:4px solid transparent;border-radius:10px;overflow:hidden;background:var(--soft);position:relative}
+.pic img{aspect-ratio:4/3;object-fit:cover}.pic span{display:block;padding:6px 8px;font-size:14px;line-height:1.45;text-align:left}
+.ok{background:var(--g)!important;border-color:var(--g)!important;color:#fff!important}.ok::after{content:"○";float:right}
+.ng{border:2px dashed var(--foc)!important}.pic.ng{border-width:4px!important}.ng::after{content:"×";float:right}
+.pic.ok::after,.pic.ng::after{position:absolute;top:6px;right:6px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#fff;color:#2f5233;font-weight:700;font-size:22px;float:none}
+.opt:disabled,.pic:disabled{cursor:default;opacity:1;color:inherit}
+.why{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;gap:10px}
+.why h2{border-left:4px solid var(--head);padding-left:.6rem}
+.res{font-weight:700}
+.score{font:700 60px/1.1 "Noto Serif JP","Hiragino Mincho ProN",serif;text-align:center}.score small{font-size:22px}
+.cover .c{text-align:center}
+.badge{display:block;margin:0 auto;width:150px;height:auto}.bname{text-align:center;font-weight:700}
+.rev{display:grid;grid-template-columns:112px 1fr;gap:12px;align-items:start;border-top:1px solid var(--line);padding-top:14px}.rev img{border-radius:6px;aspect-ratio:4/3;object-fit:cover}
+</style></head><body><main id="app"></main>
+<script src="data.js"></script>
+<script>
+{
+const N=8,app=document.getElementById('app'),K=Object.keys(FORMS);
+const P=Object.fromEntries(PHOTOS.map(([f,id,place,by,date,note,x])=>[id,{id,f,place,by,date,note,x:(x||'').split(' ')}]));
+const list=Object.values(P),near=(a,b)=>FORMS[a].near.split(' ').includes(b)||FORMS[b].near.split(' ').includes(a);
+const T={title:'地形当て<wbr>クイズ|Name That <wbr>Landform',book:'図説 日本の地形|Landforms of Japan, Illustrated',
+intro:`この景色、なんという地形？ 写真を見て答えてください。全${N}問です。|What landform is this? Look at the photos and choose. ${N} questions.`,
+go:'はじめる|Start',goS:'おまかせで出題|Mixed questions',name:'写真を見て、名前を選ぶ|See a photo, choose the name',photo:'名前を見て、写真を選ぶ|See a name, choose the photo',
+count:`試作版。収録は地形${K.length}種類、写真${list.length}枚です。|Prototype with ${K.length} landforms and ${list.length} photos.`,
+quit:'やめる|Quit',q1:'この地形はどれ？|Which landform is this?',ok:'○ 正解|○ Correct',ng:'× 残念|× Not quite',look:'見分けるポイント: |How to spot it: ',
+next:'次の問題へ|Next question',res:'結果を見る|See results',again:'もう一度あそぶ|Play again',home:'最初の画面へ|Back to start',you:'あなたの答え: |Your answer: ',
+by:'撮影: |Photo: ',nodate:'撮影日 確認中|date to be confirmed',correct:'問 正解| correct',
+e3:'全問正解です。もう景色の見え方が違うはず。|A perfect score. You will never see a view the same way again.',e2:'よく見ています。外した写真をもう一度見てみましょう。|Good eye. Take another look at the ones you missed.',e1:'写真の見分けるポイントを、下でたしかめてみましょう。|Check the photos below and see what to look for.'};
+let s={view:'home',lang:'ja'};
+try{const l=localStorage.getItem('lang');if(l==='en'||l==='ja')s.lang=l;else if(!/^ja/.test(navigator.language||'ja'))s.lang='en'}catch{}
+const L=t=>t.split('|')[s.lang==='en'?1:0],t=k=>L(T[k]),nm=f=>L(FORMS[f].n);
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const src=id=>`img/${id}.jpg`,sep=()=>s.lang==='en'?' / ':'／',credit=p=>[L(p.place),t('by')+L(PEOPLE[p.by]),p.date||t('nodate')].join(sep());
+// 誤答は、似すぎた地形と、その写真に写りこんでいる地形を除いて選ぶ
+const others=(f,bad)=>{const ok=k=>k!==f&&!near(k,f)&&!bad(k),w=FORMS[f].w.split(' ');return[...mix(w.filter(ok)),...mix(K.filter(k=>ok(k)&&!w.includes(k)))]};
+const nameOpts=p=>mix([p.f,...others(p.f,k=>p.x.includes(k)).slice(0,3)]);
+const photoOpts=p=>mix([p.id,...others(p.f,()=>false).map(k=>mix(list.filter(q=>q.f===k&&!q.x.includes(p.f)))[0]).filter(Boolean).slice(0,3).map(q=>q.id)]);
+function make(mode){return mix(K).slice(0,N).map((f,i)=>{const p=mix(list.filter(q=>q.f===f))[0],type=mode==='mix'?(i%2?'photo':'name'):mode;
+  return{type,id:p.id,opts:type==='name'?nameOpts(p):photoOpts(p),right:type==='name'?p.f:p.id,ans:null}})}
+const sw=()=>`<div class="lang" role="group" aria-label="言語 / Language"><button data-lang="ja" lang="ja" aria-pressed="${s.lang==='ja'}">日本語</button><button data-lang="en" lang="en" aria-pressed="${s.lang==='en'}">English</button></div>`;
+const top=()=>`<div class="top"><span>${t('book')}</span>${sw()}</div>`;
+const sub=F=>s.lang==='en'?`<span lang="ja">${F.n.split('|')[0]}</span>`:`${F.r}／<span lang="en">${F.n.split('|')[1]}</span>`;
+const why=q=>{const p=P[q.id],F=FORMS[p.f];return`<h2>${L(F.n)}</h2><p class="fine">${sub(F)}</p><p>${L(p.note)}</p><p>${L(F.t)}</p><p><b>${t('look')}</b>${L(F.l)}</p><p class="fine">${credit(p)}</p>`};
+const home=()=>`${top()}<div class="hero"><img src="${src('165')}" alt=""><img src="${src('8')}" alt=""><img src="${src('140')}" alt=""></div>
+<div class="cover"><div class="title"><h1>${t('title')}</h1></div><p>${t('intro')}</p><button class="go main" data-go="mix">${t('go')}<small>${t('goS')}</small></button></div>
+<div class="pad"><button class="go" data-go="name">${t('name')}</button><button class="go" data-go="photo">${t('photo')}</button><p class="fine">${t('count')}</p></div>`;
+function ask(){
+  const q=s.qs[s.i],done=q.ans!==null,c=o=>!done?'':o===q.right?'ok':o===q.ans?'ng':'',f=P[q.id].f,n=`${s.i+1} / ${N}`;
+  return`${top()}<div class="bar"><button data-home>${t('quit')}</button><div class="dots" role="img" aria-label="${n}">${s.qs.map((_,k)=>`<i class="${k<s.i?'on':k===s.i?'now':''}"></i>`).join('')}</div><span>${n}</span></div>`+
+  (q.type==='name'?`<div class="shot"><img src="${src(q.id)}" alt="${s.lang==='en'?'Question photo':'問題の写真'}"></div><div class="pad"><h2>${t('q1')}</h2><div class="opts">${q.opts.map((o,k)=>`<button class="opt ${c(o)}" data-a="${k}" ${done?'disabled':''}>${nm(o)}</button>`).join('')}</div>`
+  :`<div class="pad"><h2>${s.lang==='en'?`Which photo shows this landform: ${nm(f)}?`:`「${nm(f)}」の写真はどれ？`}</h2><div class="grid">${q.opts.map((o,k)=>`<button class="pic ${c(o)}" data-a="${k}" ${done?'disabled':''}><img src="${src(o)}" alt="${s.lang==='en'?'Photo':'写真'} ${k+1}">${done?`<span>${nm(P[o].f)}<br>${L(P[o].place)}</span>`:''}</button>`).join('')}</div>`)+
+  (done?`<div class="why" id="why" role="status"><p class="res">${t(q.ans===q.right?'ok':'ng')}</p>${why(q)}</div><button class="go main" data-next>${t(s.i+1<N?'next':'res')}</button>`:'')+`</div>`}
+// 正答率のバッジ: 10割=金、8割以上=銀、6割以上=銅
+const MEDAL={gold:['#d9a514','#f7d65a','#8a6200','ゴールドバッジ|Gold badge'],silver:['#9aa4ab','#e3e8eb','#59646b','シルバーバッジ|Silver badge'],bronze:['#a9662f','#dd9d68','#6f3d17','ブロンズバッジ|Bronze badge']};
+function badge(n){
+  const k=n===N?'gold':n/N>=.8?'silver':n/N>=.6?'bronze':'';if(!k)return'';const[a,b,c,label]=MEDAL[k];
+  return`<svg class="badge" viewBox="0 0 160 190" role="img" aria-label="${L(label)}"><path d="M42 8h30l22 62H64z" fill="#2f5233"/><path d="M118 8H88L66 70h30z" fill="#4a7a4f"/><circle cx="80" cy="120" r="62" fill="${a}"/><circle cx="80" cy="120" r="48" fill="${b}" stroke="${c}" stroke-width="3"/><path d="M46 140l24-36 12 17 10-12 22 31z" fill="${c}"/></svg><p class="bname">${L(label)}</p>`}
+function end(){
+  const n=s.qs.filter(q=>q.ans===q.right).length,an=q=>q.type==='name'?nm(q.ans):`${nm(P[q.ans].f)}${s.lang==='en'?` (${L(P[q.ans].place)})`:`（${L(P[q.ans].place)}）`}`;
+  return`${top()}<div class="cover">${badge(n)}<p class="score">${n}<small> / ${N}${t('correct')}</small></p><p class="c">${t(n===N?'e3':n>=5?'e2':'e1')}</p><button class="go main" data-go="${s.mode}">${t('again')}</button></div><div class="pad">`+
+  s.qs.map(q=>`<div class="rev"><img src="${src(q.id)}" alt=""><div><b>${q.ans===q.right?'○':'×'} ${nm(P[q.id].f)}</b><p class="fine">${q.ans===q.right?'':t('you')+an(q)+'<br>'}${credit(P[q.id])}</p></div></div>`).join('')+
+  `<button class="go" data-home>${t('home')}</button></div>`}
+const draw=up=>{const r=document.documentElement;r.lang=s.lang;r.className=s.lang;document.title=T.title.split('|')[s.lang==='en'?1:0].replaceAll('<wbr>','');app.innerHTML=s.view==='home'?home():s.view==='ask'?ask():end();if(up)scrollTo(0,0)};
+app.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.lang){s.lang=d.lang;try{localStorage.setItem('lang',s.lang)}catch{}draw();app.querySelector(`[data-lang=${s.lang}]`).focus({preventScroll:true})}
+  else if(d.go){s={lang:s.lang,view:'ask',mode:d.go,qs:make(d.go),i:0};draw(1);s.qs.forEach(q=>(q.type==='name'?[q.id]:q.opts).forEach(o=>{new Image().src=src(o)}))}
+  else if('home'in d){s={view:'home',lang:s.lang};draw(1)}
+  else if('next'in d){if(s.i+1<N)s.i++;else s.view='end';draw(1)}
+  else if(d.a){const q=s.qs[s.i];q.ans=q.opts[+d.a];draw();document.getElementById('why').scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});app.querySelector('[data-next]').focus({preventScroll:true})}
+});
+const h=window.claude?.hot;h?.snapshot?.(()=>s);
+const start=d=>{if(d?.lang&&d.view&&(!d.qs||d.qs.every(q=>P[q.id]&&q.opts.every(o=>q.type==='name'?FORMS[o]:P[o]))))s=d;draw()};
+h?.ready?h.ready(start):start(h?.data);
+}
+</script></body></html>
