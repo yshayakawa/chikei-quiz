@@ -53,7 +53,8 @@ img{display:block;width:100%}
 .score{font:700 60px/1.1 "Noto Serif JP","Hiragino Mincho ProN",serif;text-align:center}.score small{font-size:22px}
 .cover .c{text-align:center}
 .badge{display:block;margin:0 auto;width:170px;height:auto}.bname{text-align:center;font-weight:700}
-.rev{display:grid;grid-template-columns:112px 1fr;gap:12px;align-items:start;border-top:1px solid var(--line);padding-top:14px}.rev img{border-radius:6px;aspect-ratio:4/3;object-fit:cover}
+.rev{border-top:1px solid var(--line);padding-top:14px}.rev summary{display:grid;grid-template-columns:112px 1fr;gap:12px;align-items:start;cursor:pointer;list-style:none}.rev summary::-webkit-details-marker{display:none}.rev summary img{border-radius:6px;aspect-ratio:4/3;object-fit:cover}
+.more{display:block;font-size:14px;font-weight:700;text-decoration:underline}.more::after{content:" ▼"}.rev[open] .more::after{content:" ▲"}.rev .why{margin-top:12px}.rev .why img{border-radius:6px;width:100%}
 </style></head><body><main id="app"></main>
 <script src="data.js"></script>
 <script>
@@ -67,8 +68,8 @@ go:'はじめる|Start',goS:'おまかせで出題|Mixed questions',name:'写真
 count:`試作版。収録は地形${K.length}種類、写真${list.length}枚です。|Prototype with ${K.length} landforms and ${list.length} photos.`,
 quit:'やめる|Quit',q1:'この地形はどれ？|Which landform is this?',ok:'○ 正解|○ Correct',ng:'× 残念|× Not quite',look:'見分けるポイント: |How to spot it: ',
 next:'次の問題へ|Next question',res:'結果を見る|See results',again:'もう一度あそぶ|Play again',home:'最初の画面へ|Back to start',you:'あなたの答え: |Your answer: ',
-by:'撮影: |Photo: ',nodate:'撮影日 確認中|date to be confirmed',correct:'問 正解| correct',
-e3:'全問正解です。もう景色の見え方が違うはず。|A perfect score. You will never see a view the same way again.',e2:'よく見ています。外した写真をもう一度見てみましょう。|Good eye. Take another look at the ones you missed.',e1:'写真の見分けるポイントを、下でたしかめてみましょう。|Check the photos below and see what to look for.'};
+more:'解説を見る|Explanation',by:'撮影: |Photo: ',nodate:'撮影日 確認中|date to be confirmed',correct:'問 正解| correct',
+e3:'全問正解です。もう景色の見え方が違うはず。|A perfect score. You will never see a view the same way again.',e2:'よく見ています。外した写真を押して、解説を読んでみましょう。|Good eye. Tap the ones you missed to read about them.',e1:'下の写真を押して、見分けるポイントをたしかめましょう。|Tap the photos below to see what to look for.'};
 let s={view:'home',lang:'ja'};
 try{const l=localStorage.getItem('lang');if(l==='en'||l==='ja')s.lang=l}catch{}
 const L=t=>t.split('|')[s.lang==='en'?1:0],t=k=>L(T[k]),nm=f=>L(FORMS[f].n);
@@ -101,9 +102,10 @@ function badge(n){
 function end(){
   const n=s.qs.filter(q=>q.ans===q.right).length,an=q=>q.type==='name'?nm(q.ans):`${nm(P[q.ans].f)}${s.lang==='en'?` (${L(P[q.ans].place)})`:`（${L(P[q.ans].place)}）`}`;
   return`${top()}<div class="cover">${badge(n)}<p class="score">${n}<small> / ${N}${t('correct')}</small></p><p class="c">${t(n===N?'e3':n>=5?'e2':'e1')}</p><button class="go main" data-go="${s.mode}">${t('again')}</button></div><div class="pad">`+
-  s.qs.map(q=>`<div class="rev"><img src="${src(q.id)}" alt=""><div><b>${q.ans===q.right?'○':'×'} ${nm(P[q.id].f)}</b><p class="fine">${q.ans===q.right?'':t('you')+an(q)+'<br>'}${credit(P[q.id])}</p></div></div>`).join('')+
+  s.qs.map((q,i)=>`<details class="rev" data-k="${i}" ${q.open?'open':''}><summary><img src="${src(q.id)}" alt=""><span><b>${q.ans===q.right?'○':'×'} ${nm(P[q.id].f)}</b><span class="fine" style="display:block">${q.ans===q.right?'':t('you')+an(q)+'<br>'}${credit(P[q.id])}</span><span class="more">${t('more')}</span></span></summary><div class="why"><img src="${src(q.id)}" alt="" loading="lazy">${why(q)}</div></details>`).join('')+
   `<button class="go" data-home>${t('home')}</button></div>`}
 const draw=up=>{const r=document.documentElement;r.lang=s.lang;r.className=s.lang;document.title=T.title.split('|')[s.lang==='en'?1:0].replaceAll('<wbr>','');app.innerHTML=s.view==='home'?home():s.view==='ask'?ask():end();if(up)scrollTo(0,0)};
+app.addEventListener('toggle',e=>{const k=e.target.dataset.k;if(k!==undefined&&s.qs[k])s.qs[k].open=e.target.open},true);
 app.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.lang){s.lang=d.lang;try{localStorage.setItem('lang',s.lang)}catch{}draw();app.querySelector(`[data-lang=${s.lang}]`).focus({preventScroll:true})}
