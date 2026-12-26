@@ -70,7 +70,7 @@ next:'次の問題へ|Next question',res:'結果を見る|See results',again:'�
 by:'撮影: |Photo: ',nodate:'撮影日 確認中|date to be confirmed',correct:'問 正解| correct',
 e3:'全問正解です。もう景色の見え方が違うはず。|A perfect score. You will never see a view the same way again.',e2:'よく見ています。外した写真をもう一度見てみましょう。|Good eye. Take another look at the ones you missed.',e1:'写真の見分けるポイントを、下でたしかめてみましょう。|Check the photos below and see what to look for.'};
 let s={view:'home',lang:'ja'};
-try{const l=localStorage.getItem('lang');if(l==='en'||l==='ja')s.lang=l;else if(!/^ja/.test(navigator.language||'ja'))s.lang='en'}catch{}
+try{const l=localStorage.getItem('lang');if(l==='en'||l==='ja')s.lang=l}catch{}
 const L=t=>t.split('|')[s.lang==='en'?1:0],t=k=>L(T[k]),nm=f=>L(FORMS[f].n);
 const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const src=id=>`img/${id}.jpg`,sep=()=>s.lang==='en'?' / ':'／',credit=p=>[L(p.place),t('by')+L(PEOPLE[p.by]),p.date||t('nodate')].join(sep());
